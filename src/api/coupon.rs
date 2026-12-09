@@ -105,6 +105,12 @@ pub struct CouponListResponse {
 
 /// Request body to create a coupon.
 /// <https://developers.line.biz/en/reference/messaging-api/#create-coupon>
+///
+/// Specify the coupon period using one of these patterns:
+/// - [`end_timestamp`](Self::end_timestamp) only
+/// - [`acquire_end_timestamp`](Self::acquire_end_timestamp) with [`expiration_day`](Self::expiration_day)
+/// - [`expiration_day`](Self::expiration_day) only
+/// - no period fields
 #[skip_serializing_none]
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -117,8 +123,14 @@ pub struct CouponCreateRequest {
     pub coupon_code: Option<String>,
     /// Description displayed to users (max 1000 characters).
     pub description: Option<String>,
-    /// Expiration time (epoch seconds).
-    pub end_timestamp: i64,
+    /// End time for acquiring and using the coupon (epoch seconds).
+    /// Do not specify with `acquire_end_timestamp` or `expiration_day`.
+    pub end_timestamp: Option<i64>,
+    /// End time for acquiring the coupon (epoch seconds); no end time when omitted.
+    /// Specify with `expiration_day`, and not with `end_timestamp`.
+    pub acquire_end_timestamp: Option<i64>,
+    /// Days (1-365) a ticket remains usable after acquisition; it expires at the end of that day.
+    pub expiration_day: Option<u32>,
     /// URL of the main image displayed in the coupon list.
     pub image_url: Option<String>,
     /// Maximum uses per coupon ticket; `-1` for no limit.
@@ -142,7 +154,6 @@ impl CouponCreateRequest {
     pub fn new(
         acquisition_condition: impl Into<AcquisitionConditionRequest>,
         start_timestamp: i64,
-        end_timestamp: i64,
         max_use_count_per_ticket: i32,
         title: impl Into<String>,
         visibility: CouponCreateVisibility,
@@ -153,7 +164,9 @@ impl CouponCreateRequest {
             barcode_image_url: None,
             coupon_code: None,
             description: None,
-            end_timestamp,
+            end_timestamp: None,
+            acquire_end_timestamp: None,
+            expiration_day: None,
             image_url: None,
             max_use_count_per_ticket,
             start_timestamp,
@@ -180,6 +193,26 @@ impl CouponCreateRequest {
     /// Sets the description displayed to users (max 1000 characters).
     pub fn description(mut self, description: impl Into<String>) -> Self {
         self.description = Some(description.into());
+        self
+    }
+
+    /// Sets the end time for acquiring and using the coupon (epoch seconds).
+    /// Do not combine with `acquire_end_timestamp` or `expiration_day`.
+    pub fn end_timestamp(mut self, end_timestamp: i64) -> Self {
+        self.end_timestamp = Some(end_timestamp);
+        self
+    }
+
+    /// Sets the end time for acquiring the coupon (epoch seconds).
+    /// Combine with `expiration_day`, not with `end_timestamp`.
+    pub fn acquire_end_timestamp(mut self, acquire_end_timestamp: i64) -> Self {
+        self.acquire_end_timestamp = Some(acquire_end_timestamp);
+        self
+    }
+
+    /// Sets the number of days (1-365) a ticket remains usable after acquisition.
+    pub fn expiration_day(mut self, expiration_day: u32) -> Self {
+        self.expiration_day = Some(expiration_day);
         self
     }
 
@@ -225,8 +258,14 @@ pub struct CouponResponse {
     pub coupon_code: Option<String>,
     /// Description displayed to users.
     pub description: Option<String>,
-    /// Expiration time (epoch seconds).
+    /// End time for using the coupon (epoch seconds): the `end_timestamp` given at creation,
+    /// or a future time when it was omitted.
     pub end_timestamp: Option<i64>,
+    /// End time for acquiring the coupon (epoch seconds); `None` when acquisition has no end time.
+    pub acquire_end_timestamp: Option<i64>,
+    /// Days (1-365) a ticket remains usable after acquisition; `None` when the coupon
+    /// does not expire based on the acquisition date.
+    pub expiration_day: Option<i32>,
     /// URL of the main image displayed in the coupon list.
     pub image_url: Option<String>,
     /// Maximum number of coupons that can be issued in total.
