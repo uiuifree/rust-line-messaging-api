@@ -250,7 +250,7 @@ setters!(RichMenuSwitchAction {
 pub struct UriAction {
     /// Label for the action.
     pub label: Option<String>,
-    /// URI opened when the action is performed.
+    /// URI opened when the action is performed (max 10000 characters).
     pub uri: Option<String>,
     /// URI opened on LINE for macOS and Windows instead of `uri`.
     pub alt_uri: Option<AltUri>,
@@ -277,12 +277,12 @@ setters!(UriAction {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
 pub struct AltUri {
-    /// URI opened on the desktop version of LINE (max 1000 characters).
+    /// URI opened on the desktop version of LINE (max 10000 characters).
     pub desktop: Option<String>,
 }
 
 impl AltUri {
-    /// Creates an alternative URI with the `desktop` URI (max 1000 characters).
+    /// Creates an alternative URI with the `desktop` URI (max 10000 characters).
     pub fn new(desktop: impl Into<String>) -> Self {
         Self {
             desktop: Some(desktop.into()),

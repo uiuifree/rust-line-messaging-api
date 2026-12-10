@@ -80,12 +80,12 @@ fn create_request() -> CouponCreateRequest {
     CouponCreateRequest::new(
         LotteryAcquisitionConditionRequest::new(50, -1),
         1700000000,
-        1800000000,
         -1,
         "10% off",
         CouponCreateVisibility::Public,
         CouponTimezone::AsiaTokyo,
     )
+    .end_timestamp(1800000000)
     .barcode_image_url("https://example.com/barcode.png")
     .coupon_code("CODE-1")
     .description("Discount on all items")
@@ -137,7 +137,6 @@ fn minimal_create_request_omits_optional_fields() {
     let request = CouponCreateRequest::new(
         AcquisitionConditionRequest::Normal,
         1,
-        2,
         1,
         "t",
         CouponCreateVisibility::Unlisted,
@@ -147,12 +146,38 @@ fn minimal_create_request_omits_optional_fields() {
         serde_json::to_value(request).unwrap(),
         json!({
             "acquisitionCondition": {"type": "normal"},
-            "endTimestamp": 2,
             "maxUseCountPerTicket": 1,
             "startTimestamp": 1,
             "title": "t",
             "visibility": "UNLISTED",
             "timezone": "ETC_GMT_MINUS_12"
+        })
+    );
+}
+
+#[test]
+fn create_request_with_acquire_end_and_expiration_day() {
+    let request = CouponCreateRequest::new(
+        AcquisitionConditionRequest::Normal,
+        1,
+        1,
+        "t",
+        CouponCreateVisibility::Public,
+        CouponTimezone::AsiaTokyo,
+    )
+    .acquire_end_timestamp(1800000000)
+    .expiration_day(30);
+    assert_eq!(
+        serde_json::to_value(request).unwrap(),
+        json!({
+            "acquisitionCondition": {"type": "normal"},
+            "acquireEndTimestamp": 1800000000,
+            "expirationDay": 30,
+            "maxUseCountPerTicket": 1,
+            "startTimestamp": 1,
+            "title": "t",
+            "visibility": "PUBLIC",
+            "timezone": "ASIA_TOKYO"
         })
     );
 }
@@ -291,6 +316,8 @@ fn coupon_detail_json() -> Value {
         "couponCode": "CODE-1",
         "description": "Discount on all items",
         "endTimestamp": 1800000000,
+        "acquireEndTimestamp": 1750000000,
+        "expirationDay": 30,
         "imageUrl": "https://example.com/coupon.png",
         "maxAcquireCount": 100,
         "maxUseCountPerTicket": 1,
@@ -332,6 +359,8 @@ async fn get_coupon_detail() {
             coupon_code: Some("CODE-1".into()),
             description: Some("Discount on all items".into()),
             end_timestamp: Some(1800000000),
+            acquire_end_timestamp: Some(1750000000),
+            expiration_day: Some(30),
             image_url: Some("https://example.com/coupon.png".into()),
             max_acquire_count: Some(100),
             max_use_count_per_ticket: Some(1),
@@ -357,6 +386,22 @@ async fn get_coupon_detail() {
         }
     );
     assert_eq!(serde_json::to_value(&res).unwrap(), coupon_detail_json());
+}
+
+#[test]
+fn coupon_detail_null_period_fields_decode_as_none() {
+    let res: CouponResponse = serde_json::from_value(json!({
+        "couponId": "coupon-1",
+        "acquireEndTimestamp": null,
+        "expirationDay": null
+    }))
+    .unwrap();
+    assert_eq!(res.acquire_end_timestamp, None);
+    assert_eq!(res.expiration_day, None);
+    assert_eq!(
+        serde_json::to_value(&res).unwrap(),
+        json!({"couponId": "coupon-1"})
+    );
 }
 
 #[test]
