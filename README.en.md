@@ -37,7 +37,7 @@ specification. This is an unofficial client, not provided by LINE.
 
 ```toml
 [dependencies]
-line-bot-messaging-api = "0.2"
+line-bot-messaging-api = "0.3"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 ```
 

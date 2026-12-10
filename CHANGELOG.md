@@ -6,21 +6,23 @@
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-10
+
 LINE 公式 OpenAPI 仕様（line/line-openapi）の 2026-12-03 までの変更に合わせた。
-クーポンの型に互換性のない変更がある（下の「互換性のない変更」）。
+クーポンの型に互換性のない変更がある。それ以外の API は 0.2.0 から変わらない。
+
+### Changed
+
+- **互換性の変更:** `CouponCreateRequest::new` の引数から `end_timestamp` を外した（仕様で必須でなくなったため）。
+  指定するときは `.end_timestamp(…)` で付ける。`CouponCreateRequest::end_timestamp` は `Option<i64>` になる
+- **互換性の変更:** `CouponCreateRequest`・`CouponResponse` に項目が増えたため、全項目を並べて組み立てる・分解するコードは
+  新しい 2 項目を足すか `..` を使う必要がある
+- `UriAction::uri` と `AltUri::desktop` の最大長の説明を 10000 文字にした（仕様の変更に合わせた。説明だけで動きは変わらない）
 
 ### Added
 
 - クーポンの期間の指定: `CouponCreateRequest` に `acquire_end_timestamp`（受け取りの締め切り）と
   `expiration_day`（受け取ってから使える日数）を追加。`CouponResponse` にも同じ 2 項目を追加
-
-### Changed
-
-- 互換性のない変更: `CouponCreateRequest::new` の引数から `end_timestamp` を外した（仕様で必須でなくなったため）。
-  指定するときは `.end_timestamp(…)` で付ける。`CouponCreateRequest::end_timestamp` は `Option<i64>` になる
-- 互換性のない変更: `CouponCreateRequest`・`CouponResponse` に項目が増えたため、全項目を並べて組み立てる・分解するコードは
-  新しい 2 項目を足すか `..` を使う必要がある
-- `UriAction::uri` と `AltUri::desktop` の最大長の説明を 10000 文字にした（仕様の変更に合わせた。説明だけで動きは変わらない）
 
 ## [0.2.0]
 

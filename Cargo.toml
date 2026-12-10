@@ -1,6 +1,6 @@
 [package]
 name = "line-bot-messaging-api"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 # 実測値: 依存（darling・encoding_rs 等）が 1.88 以上を要求するため。CI の MSRV ジョブと一致させること
 rust-version = "1.88"
